@@ -1,0 +1,4 @@
+target/
+laporan/
+*.class
+.vscode/
