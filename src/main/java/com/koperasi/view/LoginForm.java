@@ -5,7 +5,6 @@ import com.koperasi.model.Petugas;
 import com.koperasi.util.Pesan;
 import com.koperasi.util.Sesi;
 import com.koperasi.util.UI;
-import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
