@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+              name="rekap_produk" pageWidth="595" pageHeight="842" columnWidth="535"
+              leftMargin="30" rightMargin="30" topMargin="30" bottomMargin="30">
+    <!-- Style dipusatkan di sini supaya tampilan bisa diubah dari satu tempat -->
+    <style name="Kepala" mode="Opaque" forecolor="#FFFFFF" backcolor="#2E5597" isBold="true">
+        <box leftPadding="5" rightPadding="5"/>
+    </style>
+    <style name="Baris">
+        <box leftPadding="5" rightPadding="5">
+            <bottomPen lineWidth="0.5" lineColor="#D0D7E5"/>
+        </box>
+    </style>
+    <parameter name="PERIODE" class="java.lang.String"/>
+    <parameter name="TOTAL_PENDAPATAN" class="java.lang.String"/>
+    <field name="kode" class="java.lang.String"/>
+    <field name="produk" class="java.lang.String"/>
+    <field name="jenis" class="java.lang.String"/>
+    <field name="jumlah" class="java.lang.String"/>
+    <field name="transaksi" class="java.lang.String"/>
+    <field name="pendapatan" class="java.lang.String"/>
+    
+    
+    
+    
+    
+    <title>
+        <band height="80">
+            <staticText>
+                <reportElement x="0" y="0" width="535" height="26" forecolor="#2E5597"/>
+                <textElement textAlignment="Left" verticalAlignment="Middle">
+                    <font size="16" isBold="true"/>
+                </textElement>
+                <text><![CDATA[REKAP BARANG TERJUAL PER PRODUK]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="0" y="28" width="535" height="18"/>
+                <textElement textAlignment="Left" verticalAlignment="Middle"/>
+                <textFieldExpression><![CDATA["Periode " + $P{PERIODE}]]></textFieldExpression>
+            </textField>
+            <line>
+                <reportElement x="0" y="54" width="535" height="1"/>
+                <graphicElement>
+                    <pen lineWidth="1.5" lineColor="#2E5597"/>
+                </graphicElement>
+            </line>
+        </band>
+    </title>
+    <columnHeader>
+        <band height="24">
+            <staticText>
+                <reportElement style="Kepala" x="0" y="0" width="50" height="24"/>
+                <textElement textAlignment="Left" verticalAlignment="Middle"/>
+                <text><![CDATA[Kode]]></text>
+            </staticText>
+            <staticText>
+                <reportElement style="Kepala" x="50" y="0" width="160" height="24"/>
+                <textElement textAlignment="Left" verticalAlignment="Middle"/>
+                <text><![CDATA[Produk]]></text>
+            </staticText>
+            <staticText>
+                <reportElement style="Kepala" x="210" y="0" width="65" height="24"/>
+                <textElement textAlignment="Center" verticalAlignment="Middle"/>
+                <text><![CDATA[Jenis]]></text>
+            </staticText>
+            <staticText>
+                <reportElement style="Kepala" x="275" y="0" width="90" height="24"/>
+                <textElement textAlignment="Right" verticalAlignment="Middle"/>
+                <text><![CDATA[Jumlah Terjual]]></text>
+            </staticText>
+            <staticText>
+                <reportElement style="Kepala" x="365" y="0" width="80" height="24"/>
+                <textElement textAlignment="Right" verticalAlignment="Middle"/>
+                <text><![CDATA[Jml Transaksi]]></text>
+            </staticText>
+            <staticText>
+                <reportElement style="Kepala" x="445" y="0" width="90" height="24"/>
+                <textElement textAlignment="Right" verticalAlignment="Middle"/>
+                <text><![CDATA[Total Pendapatan]]></text>
+            </staticText>
+        </band>
+    </columnHeader>
+    <detail>
+        <band height="22">
+            <textField>
+                <reportElement style="Baris" x="0" y="0" width="50" height="22"/>
+                <textElement textAlignment="Left" verticalAlignment="Middle"/>
+                <textFieldExpression><![CDATA[$F{kode}]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement style="Baris" x="50" y="0" width="160" height="22"/>
+                <textElement textAlignment="Left" verticalAlignment="Middle"/>
+                <textFieldExpression><![CDATA[$F{produk}]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement style="Baris" x="210" y="0" width="65" height="22"/>
+                <textElement textAlignment="Center" verticalAlignment="Middle"/>
+                <textFieldExpression><![CDATA[$F{jenis}]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement style="Baris" x="275" y="0" width="90" height="22"/>
+                <textElement textAlignment="Right" verticalAlignment="Middle"/>
+                <textFieldExpression><![CDATA[$F{jumlah}]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement style="Baris" x="365" y="0" width="80" height="22"/>
+                <textElement textAlignment="Right" verticalAlignment="Middle"/>
+                <textFieldExpression><![CDATA[$F{transaksi}]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement style="Baris" x="445" y="0" width="90" height="22"/>
+                <textElement textAlignment="Right" verticalAlignment="Middle"/>
+                <textFieldExpression><![CDATA[$F{pendapatan}]]></textFieldExpression>
+            </textField>
+        </band>
+    </detail>
+    <pageFooter>
+        <band height="20">
+            <textField>
+                <reportElement x="0" y="2" width="535" height="16" forecolor="#777777"/>
+                <textElement textAlignment="Right">
+                    <font size="8"/>
+                </textElement>
+                <textFieldExpression><![CDATA["Halaman " + $V{PAGE_NUMBER}]]></textFieldExpression>
+            </textField>
+        </band>
+    </pageFooter>
+    <summary>
+        <band height="44">
+            <line>
+                <reportElement x="270" y="8" width="265" height="1"/>
+                <graphicElement>
+                    <pen lineWidth="0.75" lineColor="#555555"/>
+                </graphicElement>
+            </line>
+            <textField>
+                <reportElement x="270" y="14" width="265" height="20" forecolor="#2E5597"/>
+                <textElement textAlignment="Right" verticalAlignment="Middle">
+                    <font size="11" isBold="true"/>
+                </textElement>
+                <textFieldExpression><![CDATA["Total pendapatan : " + $P{TOTAL_PENDAPATAN}]]></textFieldExpression>
+            </textField>
+        </band>
+    </summary>
+</jasperReport>

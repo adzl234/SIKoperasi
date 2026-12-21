@@ -12,6 +12,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.List;
 import javax.swing.JButton;
+import javax.swing.JComboBox;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -20,9 +21,10 @@ import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
 
-/** L2: rekap penjualan per pelanggan pada rentang tanggal. */
+/** L2: rekap penjualan (per pelanggan atau per produk) pada rentang tanggal. */
 public class LaporanForm extends JFrame {
     private final LaporanDao dao = new LaporanDao();
+    private final JComboBox<String> cbJenis = new JComboBox<>(new String[]{"Per Pelanggan", "Per Produk"});
     private final JTextField tfAwal = new JTextField(LocalDate.now().withDayOfMonth(1).toString(), 9);
     private final JTextField tfAkhir = new JTextField(LocalDate.now().toString(), 9);
     private final DefaultTableModel model = UI.modelTabel(LaporanDao.KOLOM_REKAP);
@@ -36,16 +38,18 @@ public class LaporanForm extends JFrame {
         JButton bPreview = new JButton("Preview");
         JButton bPdf = new JButton("Ekspor PDF");
         JPanel atas = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        atas.add(new JLabel("Jenis:")); atas.add(cbJenis);
         atas.add(new JLabel("Tanggal awal (yyyy-MM-dd):")); atas.add(tfAwal);
         atas.add(new JLabel("Tanggal akhir:")); atas.add(tfAkhir);
         atas.add(bTampil); atas.add(bPreview); atas.add(bPdf);
         add(atas, BorderLayout.NORTH);
         add(new JScrollPane(tabel), BorderLayout.CENTER);
+        cbJenis.addActionListener(e -> gantiJenis());
         bTampil.addActionListener(e -> tampilkan());
         bPreview.addActionListener(e -> preview());
         bPdf.addActionListener(e -> ekspor());
         setSize(860, 520);
-        UI.pasang(this, "Laporan Rekap", "Rekap penjualan per pelanggan pada periode tertentu");
+        UI.pasang(this, "Laporan Rekap", "Rekap penjualan per pelanggan atau per produk pada periode tertentu");
         setLocationRelativeTo(null);
     }
 
@@ -60,13 +64,33 @@ public class LaporanForm extends JFrame {
         }
     }
 
+    private boolean perProduk() {
+        return cbJenis.getSelectedIndex() == 1;
+    }
+
+    private void gantiJenis() {
+        model.setRowCount(0);
+        model.setColumnIdentifiers(perProduk() ? LaporanDao.KOLOM_REKAP_PRODUK : LaporanDao.KOLOM_REKAP);
+        hasil = null;
+    }
+
+    private List<Object[]> muatData(LocalDate[] p) throws Exception {
+        hasil = perProduk() ? dao.rekapProduk(p[0], p[1]) : dao.rekapPerPeriode(p[0], p[1]);
+        return hasil;
+    }
+
     private void tampilkan() {
         try {
             LocalDate[] p = periode();
-            hasil = dao.rekapPerPeriode(p[0], p[1]);
+            muatData(p);
             model.setRowCount(0);
-            for (Object[] r : hasil)
-                model.addRow(new Object[]{r[0], r[1], r[2], r[3], Format.rupiah((Double) r[4])});
+            for (Object[] r : hasil) {
+                if (perProduk())
+                    model.addRow(new Object[]{r[0], r[1], r[2], Format.angka((Double) r[3]) + " " + r[4],
+                            r[5], Format.rupiah((Double) r[6])});
+                else
+                    model.addRow(new Object[]{r[0], r[1], r[2], r[3], Format.rupiah((Double) r[4])});
+            }
             if (hasil.isEmpty()) Pesan.info(this, "Tidak ada transaksi pada periode tersebut");
         } catch (Exception ex) {
             Pesan.error(this, ex);
@@ -74,7 +98,7 @@ public class LaporanForm extends JFrame {
     }
 
     private List<Object[]> ambilData(LocalDate[] p) throws Exception {
-        hasil = dao.rekapPerPeriode(p[0], p[1]);
+        muatData(p);
         if (hasil.isEmpty()) throw new IllegalArgumentException("Tidak ada data pada periode tersebut");
         return hasil;
     }
@@ -82,7 +106,9 @@ public class LaporanForm extends JFrame {
     private void preview() {
         try {
             LocalDate[] p = periode();
-            ReportUtil.previewRekap(ambilData(p), p[0], p[1]);
+            List<Object[]> data = ambilData(p);
+            if (perProduk()) ReportUtil.previewRekapProduk(data, p[0], p[1]);
+            else ReportUtil.previewRekap(data, p[0], p[1]);
         } catch (Exception ex) {
             Pesan.error(this, ex);
         }
@@ -91,7 +117,9 @@ public class LaporanForm extends JFrame {
     private void ekspor() {
         try {
             LocalDate[] p = periode();
-            File pdf = ReportUtil.eksporRekap(ambilData(p), p[0], p[1]);
+            List<Object[]> data = ambilData(p);
+            File pdf = perProduk() ? ReportUtil.eksporRekapProduk(data, p[0], p[1])
+                                   : ReportUtil.eksporRekap(data, p[0], p[1]);
             Pesan.info(this, "PDF tersimpan di:\n" + pdf.getAbsolutePath());
         } catch (Exception ex) {
             Pesan.error(this, ex);

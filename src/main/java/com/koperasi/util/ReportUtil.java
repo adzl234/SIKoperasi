@@ -137,4 +137,49 @@ public final class ReportUtil {
             return JasperFillManager.fillReport(laporan, param, new JRMapCollectionDataSource(baris));
         }
     }
+
+    /** L2 (per produk): preview rekap barang terjual (tidak membuat file). */
+    public static void previewRekapProduk(List<Object[]> data, LocalDate awal, LocalDate akhir) throws IOException {
+        try {
+            JasperViewer.viewReport(isiRekapProduk(data, awal, akhir), false);
+        } catch (JRException e) {
+            throw new IOException("Gagal membuat laporan: " + e.getMessage(), e);
+        }
+    }
+
+    /** L2 (per produk): simpan rekap barang terjual sebagai PDF di folder laporan/. */
+    public static File eksporRekapProduk(List<Object[]> data, LocalDate awal, LocalDate akhir) throws IOException {
+        try {
+            String path = pathPdf("rekap_produk_" + awal + "_" + akhir + ".pdf");
+            JasperExportManager.exportReportToPdfFile(isiRekapProduk(data, awal, akhir), path);
+            return new File(path);
+        } catch (JRException e) {
+            throw new IOException("Gagal membuat laporan: " + e.getMessage(), e);
+        }
+    }
+
+    private static JasperPrint isiRekapProduk(List<Object[]> data, LocalDate awal, LocalDate akhir)
+            throws JRException, IOException {
+        JasperReport laporan = kompilasi("rekap_produk.jrxml");
+
+        double totalSemua = 0;
+        List<Map<String, ?>> baris = new ArrayList<>();
+        for (Object[] r : data) {
+            Map<String, Object> m = new HashMap<>();
+            m.put("kode", String.valueOf(r[0]));
+            m.put("produk", String.valueOf(r[1]));
+            m.put("jenis", String.valueOf(r[2]));
+            m.put("jumlah", Format.angka((Double) r[3]) + " " + r[4]);
+            m.put("transaksi", String.valueOf(r[5]));
+            m.put("pendapatan", Format.rupiah((Double) r[6]));
+            totalSemua += (Double) r[6];
+            baris.add(m);
+        }
+
+        Map<String, Object> param = new HashMap<>();
+        param.put("PERIODE", awal + " s.d. " + akhir);
+        param.put("TOTAL_PENDAPATAN", Format.rupiah(totalSemua));
+
+        return JasperFillManager.fillReport(laporan, param, new JRMapCollectionDataSource(baris));
+    }
 }
