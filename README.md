@@ -6,15 +6,11 @@ Java 17+, Swing, MySQL 8 (JDBC, tanpa ORM), laporan JasperReports (.jrxml).
 1. Pasang JDK 17+, Maven, MySQL 8; di VS Code pasang *Extension Pack for Java*.
 2. Impor database: `mysql -u root -p < sql/db_koperasi.sql`
 3. Sesuaikan `src/main/resources/db.properties` (url, user, password).
-4. Jalankan dari VS Code (buka class `Main` > Run) atau terminal:
-   ```
-   mvn package
-   java -jar target/si-koperasi-1.0.jar          # aplikasi GUI
-   java -jar target/si-koperasi-1.0.jar --demo   # demo polymorphism di konsol (tanpa database)
-   ```
+4. Jalankan dari VS Code (buka class `Main` > Run)
 5. Login: `admin` / `admin123` (atau `kasir1` / `kasir123`).
 
 Laporan memakai JasperReports (template `src/main/resources/reports/*.jrxml`): tampil di JasperViewer lewat tombol Preview (bisa cetak), dan PDF disimpan di folder `laporan/` lewat tombol Ekspor PDF.
+Form Laporan Rekap punya pilihan jenis laporan: Per Pelanggan (jumlah transaksi dan total belanja tiap pelanggan) atau Per Produk (barang apa yang terjual, berapa banyak, dan total pendapatannya).
 
 ## Struktur package
 | Package | Isi |
@@ -36,7 +32,7 @@ Laporan memakai JasperReports (template `src/main/resources/reports/*.jrxml`): t
 ## Pemetaan kebutuhan → lokasi kode
 | Kode | Lokasi |
 |---|---|
-| T1 | `Main`, `pom.xml`, README ini |
+| T1 | `Main`, `pom.xml`, README.md |
 | F1 | Constructor kosong & berparameter di semua model; overloading `PelangganDao.cari(String)` / `cari(String,String)`, `ProdukDao.cari(...)`, `DetailPenjualan` (2 constructor), `Penjualan.tambahDetail(...)` |
 | F2 | Semua atribut `private`; setter melempar `IllegalArgumentException` (nama kosong, stok negatif, harga ≤ 0, NIM kosong, no HP salah) |
 | F3 | `Pelanggan` → 2 subclass; `Produk` → 2 subclass (`extends`, `super(...)`) |
@@ -46,5 +42,5 @@ Laporan memakai JasperReports (template `src/main/resources/reports/*.jrxml`): t
 | D3 | CRUD Pelanggan & Produk, `PreparedStatement`, validasi, cek duplikat, pencarian |
 | D4 | `PenjualanService.simpanTransaksi()` / `batalkan()`: `setAutoCommit(false)`, `commit`, `rollback` |
 | L1 | Bukti penjualan PDF (`ReportUtil.previewBukti` / `eksporBukti` + `bukti_penjualan.jrxml`) — tab Riwayat > Cetak Bukti |
-| L2 | `LaporanDao.rekapPerPeriode` (JOIN 3 tabel + COUNT/SUM/GROUP BY) + `ReportUtil.previewRekap` / `eksporRekap` + `rekap_periode.jrxml` |
+| L2 | Rekap per periode (filter tanggal awal–akhir) dengan dua tampilan, dipilih lewat kolom Jenis di form Laporan Rekap: per pelanggan (`LaporanDao.rekapPerPeriode` + `ReportUtil.previewRekap` / `eksporRekap` + `rekap_periode.jrxml`) dan per produk / barang terjual (`LaporanDao.rekapProduk` + `ReportUtil.previewRekapProduk` / `eksporRekapProduk` + `rekap_produk.jrxml`). Keduanya memakai JOIN 3 tabel + COUNT/SUM/GROUP BY |
 | Q1 | try-with-resources di semua DAO; `Pesan.error` menerjemahkan SQLException & kesalahan input |
